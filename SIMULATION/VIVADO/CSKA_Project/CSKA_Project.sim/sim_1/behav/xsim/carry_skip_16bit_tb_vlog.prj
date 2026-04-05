@@ -1,0 +1,13 @@
+# compile verilog/system verilog design source files
+verilog xil_defaultlib  --include "../../../../../../../../../../vivado/2025.2/Vivado/data/rsb/busdef" \
+"../../../../CSKA_Project.srcs/sources_1/new/CSKA_16bit.v" \
+"../../../../CSKA_Project.srcs/sources_1/new/CSKA_4bit.v" \
+"../../../../CSKA_Project.srcs/sources_1/new/Full_Adder.v" \
+"../../../../CSKA_Project.srcs/sources_1/new/RCA_4bit.v" \
+"../../../../CSKA_Project.srcs/sim_1/new/CSKA_16bit_tb.v" \
+
+# compile glbl module
+verilog xil_defaultlib "glbl.v"
+
+# Do not sort compile order
+nosort

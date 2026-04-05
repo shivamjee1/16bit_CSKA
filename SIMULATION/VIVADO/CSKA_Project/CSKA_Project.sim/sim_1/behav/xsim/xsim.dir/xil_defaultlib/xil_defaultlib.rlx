@@ -1,0 +1,10 @@
+0.7
+2020.2
+Nov 14 2025
+19:37:27
+C:/Users/SHIVAM KUMAR/study metrerial/sem_6/vlsi design/CSKA_Project/CSKA_Project.sim/sim_1/behav/xsim/glbl.v,1756381829,verilog,,,,glbl,,,,,,,,
+C:/Users/SHIVAM KUMAR/study metrerial/sem_6/vlsi design/CSKA_Project/CSKA_Project.srcs/sim_1/new/CSKA_16bit_tb.v,1772046434,verilog,,,,carry_skip_16bit_tb,,,../../../../../../../../../../vivado/2025.2/Vivado/data/rsb/busdef,,,,,
+C:/Users/SHIVAM KUMAR/study metrerial/sem_6/vlsi design/CSKA_Project/CSKA_Project.srcs/sources_1/new/CSKA_16bit.v,1772045796,verilog,,C:/Users/SHIVAM KUMAR/study metrerial/sem_6/vlsi design/CSKA_Project/CSKA_Project.srcs/sources_1/new/CSKA_4bit.v,,carry_skip_16bit,,,../../../../../../../../../../vivado/2025.2/Vivado/data/rsb/busdef,,,,,
+C:/Users/SHIVAM KUMAR/study metrerial/sem_6/vlsi design/CSKA_Project/CSKA_Project.srcs/sources_1/new/CSKA_4bit.v,1771753024,verilog,,C:/Users/SHIVAM KUMAR/study metrerial/sem_6/vlsi design/CSKA_Project/CSKA_Project.srcs/sources_1/new/Full_Adder.v,,carry_skip_4bit,,,../../../../../../../../../../vivado/2025.2/Vivado/data/rsb/busdef,,,,,
+C:/Users/SHIVAM KUMAR/study metrerial/sem_6/vlsi design/CSKA_Project/CSKA_Project.srcs/sources_1/new/Full_Adder.v,1771701449,verilog,,C:/Users/SHIVAM KUMAR/study metrerial/sem_6/vlsi design/CSKA_Project/CSKA_Project.srcs/sources_1/new/RCA_4bit.v,,full_adder,,,../../../../../../../../../../vivado/2025.2/Vivado/data/rsb/busdef,,,,,
+C:/Users/SHIVAM KUMAR/study metrerial/sem_6/vlsi design/CSKA_Project/CSKA_Project.srcs/sources_1/new/RCA_4bit.v,1771703533,verilog,,C:/Users/SHIVAM KUMAR/study metrerial/sem_6/vlsi design/CSKA_Project/CSKA_Project.srcs/sim_1/new/CSKA_16bit_tb.v,,ripple_carry_4bit,,,../../../../../../../../../../vivado/2025.2/Vivado/data/rsb/busdef,,,,,

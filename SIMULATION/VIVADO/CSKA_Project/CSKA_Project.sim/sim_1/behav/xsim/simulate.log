@@ -1,0 +1,12 @@
+Time resolution is 1 ps
+-----------------------------------------------------------
+    A        B       Cin  |       Sum        Cout
+-----------------------------------------------------------
+0000  0000   0   |   0000      0
+0003  0005   0   |   0008      0
+000f  0001   0   |   0010      0
+00ff  0001   0   |   0100      0
+ffff  0001   0   |   0000      1
+ffff  ffff   1   |   ffff      1
+-----------------------------------------------------------
+$finish called at time : 60 ns : File "C:/Users/SHIVAM KUMAR/study metrerial/sem_6/vlsi design/CSKA_Project/CSKA_Project.srcs/sim_1/new/CSKA_16bit_tb.v" Line 73
