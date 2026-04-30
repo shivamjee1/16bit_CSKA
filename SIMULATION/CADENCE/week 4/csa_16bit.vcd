@@ -1,0 +1,160 @@
+$date
+	Sun Jan 18 23:40:59 2026
+$end
+$version
+	Icarus Verilog
+$end
+$timescale
+	1ps
+$end
+$scope module carry_skip_adder_16bit_tb $end
+$var wire 16 ! Sum [15:0] $end
+$var wire 1 " Cout $end
+$var reg 16 # A [15:0] $end
+$var reg 16 $ B [15:0] $end
+$var reg 1 % Cin $end
+$scope module DUT $end
+$var wire 16 & A [15:0] $end
+$var wire 16 ' B [15:0] $end
+$var wire 1 % Cin $end
+$var wire 16 ( Sum [15:0] $end
+$var wire 4 ) P_block [3:0] $end
+$var wire 1 " Cout $end
+$var wire 1 * C8 $end
+$var wire 1 + C4 $end
+$var wire 1 , C12 $end
+$var wire 17 - C [16:0] $end
+$scope begin FA[0] $end
+$var parameter 2 . i $end
+$upscope $end
+$scope begin FA[1] $end
+$var parameter 2 / i $end
+$upscope $end
+$scope begin FA[2] $end
+$var parameter 3 0 i $end
+$upscope $end
+$scope begin FA[3] $end
+$var parameter 3 1 i $end
+$upscope $end
+$scope begin FA[4] $end
+$var parameter 4 2 i $end
+$upscope $end
+$scope begin FA[5] $end
+$var parameter 4 3 i $end
+$upscope $end
+$scope begin FA[6] $end
+$var parameter 4 4 i $end
+$upscope $end
+$scope begin FA[7] $end
+$var parameter 4 5 i $end
+$upscope $end
+$scope begin FA[8] $end
+$var parameter 5 6 i $end
+$upscope $end
+$scope begin FA[9] $end
+$var parameter 5 7 i $end
+$upscope $end
+$scope begin FA[10] $end
+$var parameter 5 8 i $end
+$upscope $end
+$scope begin FA[11] $end
+$var parameter 5 9 i $end
+$upscope $end
+$scope begin FA[12] $end
+$var parameter 5 : i $end
+$upscope $end
+$scope begin FA[13] $end
+$var parameter 5 ; i $end
+$upscope $end
+$scope begin FA[14] $end
+$var parameter 5 < i $end
+$upscope $end
+$scope begin FA[15] $end
+$var parameter 5 = i $end
+$upscope $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+$comment Show the parameter values. $end
+$dumpall
+b1111 =
+b1110 <
+b1101 ;
+b1100 :
+b1011 9
+b1010 8
+b1001 7
+b1000 6
+b111 5
+b110 4
+b101 3
+b100 2
+b11 1
+b10 0
+b1 /
+b0 .
+$end
+#0
+$dumpvars
+b0 -
+0,
+0+
+0*
+b0 )
+b0 (
+b0 '
+b0 &
+0%
+b0 $
+b0 #
+0"
+b0 !
+$end
+#10000
+1+
+b11110 -
+b10000 !
+b10000 (
+b1 $
+b1 '
+b1111 #
+b1111 &
+#20000
+b111111110 -
+1*
+b100000000 !
+b100000000 (
+b10 )
+b11111111 #
+b11111111 &
+#30000
+b1111111111110 -
+1,
+b1000000000000 !
+b1000000000000 (
+b110 )
+b111111111111 #
+b111111111111 &
+#40000
+b11111111111111110 -
+1"
+b0 !
+b0 (
+b1110 )
+b1111111111111111 #
+b1111111111111111 &
+#50000
+0+
+0*
+0,
+0"
+b101010101010110 !
+b101010101010110 (
+b0 )
+b10001000011 -
+1%
+b100001100100001 $
+b100001100100001 '
+b1001000110100 #
+b1001000110100 &
+#60000
