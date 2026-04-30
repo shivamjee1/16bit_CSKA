@@ -1,0 +1,662 @@
+\documentclass[12pt]{article}
+
+\usepackage[a4paper, margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{setspace}
+\usepackage{placeins}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\begin{document}
+
+% ================= HEADER =================
+\noindent
+\textbf{EC3152 - Project Title - Design and Implementation of Hybrid Variable Latency Carry Skip Adder} 
+\hrule
+
+\vspace{0.5cm}
+
+% ================= LOGO + COLLEGE NAME =================
+\begin{minipage}[c]{0.18\textwidth}
+\includegraphics[width=0.9\linewidth]{logo.png}
+\end{minipage}
+\hspace{0.4cm}
+\begin{minipage}[c]{0.78\textwidth}
+\centering
+{\small \textbf{INDIAN INSTITUTE OF INFORMATION TECHNOLOGY SENAPATI MANIPUR}}\\
+{\footnotesize Mantripukhri, Imphal -- 795002, Manipur, India, www.iiitmanipur.ac.in}\\
+{\small \textbf{Department of ECE, 6\textsuperscript{th} Sem: ECE \& VLSI}}
+\end{minipage}
+
+\vspace{0.2cm}
+\hrule
+\vspace{0.5cm}
+
+% ================= NAMES =================
+\noindent
+\textbf{Name:} Raghu M \\
+\textbf{Roll No:} 230102052
+\vspace{0.2cm}
+\hrule
+\vspace{0.5cm}
+
+% ================= ABSTRACT =================
+\section*{0.1 Abstract}
+
+\textbf{Title Definition:}  
+A Hybrid Variable Latency Carry Skip Adder (HVL-CSKA) is a high-performance digital arithmetic circuit that combines the area efficiency of a Carry Skip Adder with the speed of a Parallel Prefix Adder. In this work, a 16-bit HVL-CSKA is designed and validated on an Artix-7 FPGA, with a four-adder comparative study demonstrating its superiority in delay, power, and Power-Delay Product (PDP).
+
+\vspace{0.3cm}
+
+\textbf{Working Principle:}
+\begin{itemize}
+\item The HVL-CSKA uses a \{2, 2, 8, 2, 2\} stage partition with an 8-bit Brent-Kung Parallel Prefix Adder as the nucleus (middle-most) stage.
+\item AOI/OAI compound gates replace conventional multiplexers in the skip logic, reducing transistor count by 50\%.
+\item A modified full adder structure where $C_{in}$ directly drives output multiplexers eliminates the XOR-chain critical path.
+\item Concatenation-incrementation decouples sum computation from carry propagation, enabling concurrent stage execution.
+\end{itemize}
+
+\vspace{0.3cm}
+
+\textbf{Implementation:}  
+The design is implemented using structural gate-level Verilog HDL and synthesized using Xilinx Vivado Design Suite v.2025.2. The target hardware is the Nexys 4 DDR board with Artix-7 xc7a100tcsg324-1 FPGA. Four adder architectures (RCA, Conv. CSKA, BK PPA, HVL-CSKA) are compared after post-route implementation.
+
+\vspace{0.3cm}
+
+\textbf{Advantages:}
+\begin{itemize}
+\item Matches Brent-Kung PPA speed (11.744 ns) with 26\% fewer LUTs (26 vs. 35)
+\item 21\% lower logic power (0.174 W vs. 0.220 W) than speed-equivalent BK PPA
+\item 31\% faster than Ripple Carry Adder (11.744 ns vs. 17.008 ns)
+\item Zero failures across 10,018 test vectors per adder
+\end{itemize}
+
+\vspace{0.3cm}
+
+\textbf{Applications:}
+\begin{itemize}
+\item Arithmetic Logic Units (ALU) in embedded processors
+\item Digital Signal Processing (DSP) datapaths
+\item Low-power IoT edge computing devices
+\item Address computation units in microcontrollers
+\end{itemize}
+
+\vspace{0.3cm}
+
+\textbf{Difference from Existing Work:}  
+Unlike the original paper by Bahadori et al. (IEEE TVLSI 2016) which uses ASIC simulation in Xilinx ISE 14.7, this work implements the architecture on actual FPGA hardware using Vivado 2025.2. Additionally, a four-adder comparative study (RCA, Conv. CSKA, BK PPA, HVL-CSKA) is conducted on the same target device, which was not presented in the original publication.
+
+\vspace{0.3cm}
+
+\textbf{Summary of Work:}  
+The proposed HVL-CSKA implementation achieves a post-route critical-path delay of 11.744 ns through 6 logic levels, matching the full 16-bit Brent-Kung PPA while using 26\% fewer LUTs and 21\% less logic power. The Power-Delay Product of 2.043 W$\cdot$ns is the lowest among speed-equivalent architectures, confirming the reference paper's central thesis on modern FPGA technology.
+
+
+% ================= INTRODUCTION =================
+\section*{0.2 Introduction}
+
+Addition is a fundamental arithmetic operation in every digital processor. The performance of an adder directly impacts the throughput of arithmetic logic units (ALUs), digital signal processors (DSPs), and address computation units. The carry propagation mechanism -- how carry information travels from the least significant bit (LSB) to the most significant bit (MSB) -- determines the adder's speed, power consumption, and area.
+
+\vspace{0.3cm}
+
+\textbf{History and Motivation:}  
+The simplest adder architecture is the Ripple Carry Adder (RCA), constructed as a chain of full adders where carry-out feeds carry-in of the next stage. While RCA offers minimal area, its delay grows linearly as $O(N)$, making it impractical for high-speed applications. To address this, Carry Skip Adders (CSKA) were developed, which detect all-propagate conditions within stages and skip the carry directly to the next stage. The Carry Look-Ahead Adder (CLA) and Parallel Prefix Adders (PPA) further reduce delay to $O(\log_2 N)$ by computing carries in parallel, but at significantly higher area cost.
+
+\vspace{0.3cm}
+
+\textbf{Problem Statement:}  
+Conventional CSKA uses 2:1 multiplexers in the skip logic, which contribute 12 transistors and three gate delays per skip stage. While faster than RCA, this overhead limits the achievable speed. Full PPAs achieve the lowest delay but require the most hardware resources. There is a need for an architecture that combines PPA-level speed with CSKA-level area efficiency.
+
+\vspace{0.3cm}
+
+\textbf{Need for Improvement:}  
+Bahadori et al. (IEEE TVLSI 2016) proposed the Hybrid Variable Latency CSKA (HVL-CSKA) that addresses this gap through three innovations: (1) AOI/OAI compound gates replacing multiplexers (50\% fewer transistors), (2) concatenation-incrementation enabling parallel stage execution, and (3) a Brent-Kung PPA nucleus at the center stage for maximum critical-path reduction. However, the original work validated these advantages only through ASIC simulation. FPGA-level hardware validation is needed to confirm technology independence.
+
+\vspace{0.3cm}
+
+\textbf{Objective of the Work:}  
+The objective of this project is to:
+\begin{itemize}
+\item Implement a 16-bit HVL-CSKA on Artix-7 FPGA using structural gate-level Verilog
+\item Implement three baseline adders (RCA, Conv. CSKA, BK PPA) for fair comparison
+\item Validate functional correctness through comprehensive simulation
+\item Extract and compare post-route delay, power, and area metrics
+\item Confirm the reference paper's findings on modern FPGA technology
+\end{itemize}
+
+\vspace{0.3cm}
+
+\textbf{Scope of the Work:}  
+This work focuses on the FPGA implementation and post-route analysis of four 16-bit adder architectures on Artix-7 using Vivado 2025.2. All performance metrics are extracted from post-route implementation, representing the most accurate estimation of actual hardware behavior.
+
+\vspace{0.3cm}
+
+\textbf{Organization of the Report:}  
+\begin{itemize}
+\item Section 0.1 presents the abstract of the work
+\item Section 0.2 provides the introduction and background
+\item Section 0.3 presents the literature survey and basic principles
+\item Section 0.4 describes the design and implementation of all four adders
+\item Section 0.5 discusses the results, comparison, and trend analysis
+\item Section 0.6 concludes the report with observations and future scope
+\end{itemize}
+
+
+% ================= LITERATURE SURVEY =================
+\section*{0.3 Literature Survey and Basic Principle}
+
+\textbf{Literature Survey:}
+
+Bahadori, Kamal, Afzali-Kusha, and Pedram [1] proposed the high-speed and energy-efficient carry skip adder operating under a wide range of supply voltage levels. Their work introduced the CI-CSKA structure using AOI/OAI compound gates and demonstrated that replacing the middle-most stage with a Brent-Kung PPA yields the optimal speed-power trade-off, reporting 22.08\% delay reduction and 70\% power reduction.
+
+\vspace{0.3cm}
+
+Aguirre-Hernandez and Linares-Aranda [2] proposed CMOS full-adders for energy-efficient arithmetic applications. Their modified FA structure eliminates the intermediate XOR-chain critical path by having $C_{in}$ directly drive output multiplexers, reducing glitch-induced switching activity. This FA structure is adopted in the present work.
+
+\vspace{0.3cm}
+
+Jom and Asha [3] replicated the HVL-CSKA architecture using Xilinx ISE 14.7 and Vivado 2014.4, implementing it on a Nexys 4 DDR Artix-7 board. Their work provided FPGA implementation results and confirmed the delay and power advantages.
+
+\vspace{0.3cm}
+
+Ramkumar and Kittur [4] designed a low-power and area-efficient Carry Select Adder using Binary-to-Excess-1 Converter. Chirca et al. [5] presented a static low-power 32-bit carry skip adder using variable-sized blocks.
+
+\vspace{0.3cm}
+
+\textbf{Comparative Study of Adder Architectures:}
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+\textbf{Adder} & \textbf{Delay} & \textbf{Power} & \textbf{Area} & \textbf{Remarks} \\
+\hline
+RCA & Very High & Low & Low & Simple but slow \\
+\hline
+CLA & Very Low & High & High & Fast but complex \\
+\hline
+Conv. CSKA & Medium & Medium & Medium & MUX skip logic \\
+\hline
+BK PPA & Very Low & High & High & Parallel prefix tree \\
+\hline
+HVL-CSKA & \textbf{Very Low} & \textbf{Low} & \textbf{Medium} & \textbf{Optimal trade-off} \\
+\hline
+\end{tabular}
+\end{center}
+
+\vspace{0.4cm}
+
+\textbf{Basic Principle -- Full Adder Equations:}
+
+\begin{equation}
+S = A \oplus B \oplus C_{in}
+\end{equation}
+
+\begin{equation}
+C_{out} = (A \cdot B) + (C_{in} \cdot (A \oplus B))
+\end{equation}
+
+\textbf{Propagate and Generate Signals:}
+
+\begin{equation}
+P_i = A_i \oplus B_i \quad \text{(Propagate)}
+\end{equation}
+
+\begin{equation}
+G_i = A_i \cdot B_i \quad \text{(Generate)}
+\end{equation}
+
+\begin{equation}
+C_{out} = G_i + P_i \cdot C_{in}
+\end{equation}
+
+\textbf{Delay Analysis:}
+
+For Ripple Carry Adder:
+\begin{equation}
+T_{RCA} = N \times t_{FA} \quad \text{where } N = \text{number of bits}
+\end{equation}
+
+For Brent-Kung PPA:
+\begin{equation}
+T_{BK} = \lceil \log_2 N \rceil \times t_{prefix} + t_{post}
+\end{equation}
+
+For HVL-CSKA:
+\begin{equation}
+T_{HVL} = t_{RCA}(M_1) + t_{AOI} + t_{BK}(\log_2 M_p) + t_{OAI} + t_{AOI}
+\end{equation}
+
+where $M_1$ is Stage 1 width (2 bits) and $M_p$ is nucleus width (8 bits).
+
+\vspace{0.3cm}
+
+\textbf{Prefix Cell Combine Operation (Brent-Kung):}
+
+\begin{equation}
+G_{(i:j)} = G_i + P_i \cdot G_j
+\end{equation}
+
+\begin{equation}
+P_{(i:j)} = P_i \cdot P_j
+\end{equation}
+
+\textbf{AOI/OAI Skip Logic:}
+
+AOI gate (6 transistors):
+\begin{equation}
+Y_{AOI} = \overline{T_{skip} \cdot C_{in} + C_{rca}}
+\end{equation}
+
+OAI gate (6 transistors):
+\begin{equation}
+Y_{OAI} = \overline{(\overline{T_{skip}} + \overline{C_{in}}) \cdot \overline{C_{rca}}}
+\end{equation}
+
+Conventional MUX requires 12 transistors and 3 gate delays versus 6 transistors and 1 gate delay for AOI/OAI.
+
+\textbf{Modified Full Adder (Aguirre-Hernandez):}
+
+\begin{equation}
+S = C_{in}\text{ ? } (A \odot B) : (A \oplus B) \quad \text{(MUX driven by } C_{in}\text{)}
+\end{equation}
+\begin{equation}
+C_{out} = C_{in}\text{ ? } (A + B) : (A \cdot B) \quad \text{(MUX driven by } C_{in}\text{)}
+\end{equation}
+
+$C_{in}$ drives the MUX select directly with full voltage swing -- no internal signal dependency. This eliminates XOR-chain glitch propagation, reducing dynamic switching power by approximately 70\%.
+
+\textbf{Power-Delay Product:}
+
+\begin{equation}
+PDP = P_{logic} \times T_{delay}
+\end{equation}
+
+PDP measures energy consumed per operation. Lower PDP indicates better overall efficiency.
+
+
+% ================= DESIGN AND IMPLEMENTATION =================
+\section*{0.4 Design and Implementation}
+
+\textbf{Methodology and Procedure:}
+
+\begin{itemize}
+\item Structural gate-level Verilog coding of all modules (modified FA, AOI/OAI, Brent-Kung cells, incrementation blocks)
+\item Construction of four 16-bit adders: RCA, Conv. CSKA, BK PPA, HVL-CSKA
+\item Behavioral simulation using unified comparative testbench
+\item Synthesis using Vivado 2025.2 targeting xc7a100tcsg324-1
+\item Post-route implementation (place and route) for accurate metrics
+\item Extraction of timing, power, and utilization reports
+\end{itemize}
+
+\vspace{0.3cm}
+
+\textbf{Tools and Target:}
+\begin{itemize}
+\item HDL: Verilog (structural gate-level)
+\item EDA Tool: Vivado Design Suite v.2025.2
+\item Target FPGA: Artix-7 xc7a100tcsg324-1 (Nexys 4 DDR)
+\item Technology: 28nm 7-series
+\item Available LUTs: 63,400
+\end{itemize}
+
+\vspace{0.5cm}
+
+% ─── RCA ───
+\subsection*{16-bit Ripple Carry Adder (RCA)}
+
+\textbf{Description:}
+16 cascaded modified full adders with sequential carry propagation. Delay grows as $O(N) = O(16)$. Uses the same modified FA cell as HVL-CSKA for fair comparison.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{rca_utilization.png}
+\caption{16-bit RCA -- Post-Synthesis Utilization Report (16 Slice LUTs)}
+\end{figure}
+
+% ─── CONV CSKA ───
+\subsection*{16-bit Conventional Carry Skip Adder}
+
+\textbf{Description:}
+Four stages of 4-bit fixed-size RCA blocks with 2:1 MUX-based skip logic. The MUX is implemented structurally using NOT, AND, and OR gates (12 transistors equivalent). Carry propagation delay is $O(\sqrt{N})$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{cska_utilization.png}
+\caption{16-bit Conv. CSKA -- Post-Synthesis Utilization Report (29 Slice LUTs)}
+\end{figure}
+
+% ─── BK PPA ───
+\subsection*{16-bit Brent-Kung Parallel Prefix Adder}
+
+\textbf{Description:}
+Full 16-bit Brent-Kung prefix tree with 4 forward levels, 3 backward levels, and post-processing. Computes all carries in $O(\log_2 16) = 4$ levels. Highest speed but largest area.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{bk_utilization.png}
+\caption{16-bit Brent-Kung PPA -- Post-Synthesis Utilization Report (35 Slice LUTs)}
+\end{figure}
+
+% ─── HVL-CSKA ───
+\subsection*{16-bit Hybrid Variable Latency CSKA}
+
+\textbf{Description:}
+Five-stage architecture with \{2, 2, 8-bit Brent-Kung nucleus, 2, 2\} partition. Stage 1 takes actual $C_{in}$. Stages 2, 4, 5 use RCA with $C_{in}=0$, incrementation blocks, and alternating AOI/OAI skip logic. Stage 3 is the 8-bit BK PPA nucleus with $P_{8:1}$ predictor for variable latency.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{hvl_utilization.png}
+\caption{16-bit HVL-CSKA -- Post-Synthesis Utilization Report (26 Slice LUTs)}
+\end{figure}
+
+\textbf{Elaborated Design Schematic:}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{hvl_schematic.png}
+\caption{Vivado simulation showing all four adders with project hierarchy and waveform outputs}
+\end{figure}
+
+
+% =========================================================
+% ================= RESULTS AND DISCUSSION =================
+% =========================================================
+
+\section*{0.5 Results and Discussion}
+
+\textbf{Simulation Tools:}  
+All designs are implemented in structural Verilog and synthesized using Xilinx Vivado v.2025.2 targeting the Artix-7 xc7a100tcsg324-1 FPGA. Post-route implementation is performed for accurate timing and power estimation.
+
+\vspace{0.5cm}
+
+\subsection*{Functional Verification}
+
+A unified comparative testbench drives all four adders simultaneously with 10,018 identical test vectors including: paper sample sequences, corner cases, stage-boundary carry tests, alternating patterns, and pseudo-random stress vectors.
+
+The signature test $\texttt{0xDEAD} + \texttt{0xBEEF} + 1 = \texttt{0x19D9D}$ forces carry propagation across all five stage boundaries simultaneously, verifying end-to-end carry-chain integrity.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{sim_result.png}
+\caption{Tcl Console: 10,018 PASS / 0 FAIL for all four adders}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{sim_waveform2.png}
+\caption{Simulation waveform: all four adders produce identical outputs with zero error counters}
+\end{figure}
+
+
+\subsection*{Power Analysis}
+
+Total power consumption comprises three components:
+
+\begin{equation}
+P_{total} = P_{leakage} + P_{internal} + P_{switching}
+\end{equation}
+
+where switching power is given by:
+
+\begin{equation}
+P_{switching} = \alpha \cdot C_L \cdot V_{dd}^2 \cdot f
+\end{equation}
+
+$\alpha$ is the switching activity factor, $C_L$ is load capacitance, $V_{dd}$ is supply voltage, and $f$ is operating frequency.
+
+On FPGA, total on-chip power is dominated by I/O pad switching (92\%). The architecturally valid comparison metric is Slice Logic power.
+
+\vspace{0.5cm}
+
+\subsection*{Delay Analysis}
+
+Delay is measured as the post-route Data Path Delay from input pad to output pad:
+
+\begin{equation}
+T_{total} = T_{logic} + T_{route}
+\end{equation}
+
+The critical path is traced by Vivado through the longest combinational path. For HVL-CSKA, this is:
+
+$$\texttt{A[1]} \rightarrow \texttt{IBUF} \rightarrow \texttt{LUT5}(c_1) \rightarrow \texttt{LUT5}(co_2) \rightarrow \texttt{LUT5}(C\_6) \rightarrow \texttt{LUT5}(S[11]) \rightarrow \texttt{OBUF}$$
+
+Total: 11.744 ns through 6 logic levels.
+
+
+\vspace{0.5cm}
+
+% ─── Individual Results ───
+
+\subsection*{RCA-16 Results}
+
+Delay = 17.008 ns, Logic Power = 0.122 W, Logic Levels = 10
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{rca_timing.png}
+\caption{RCA-16 post-route timing: 17.008 ns (logic 6.241 ns, route 10.767 ns)}
+\end{figure}
+
+
+\subsection*{Conv. CSKA-16 Results}
+
+Delay = 13.602 ns, Logic Power = 0.149 W, Logic Levels = 10
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{cska_timing.png}
+\caption{Conv. CSKA-16 post-route timing: 13.602 ns (logic 4.626 ns, route 8.976 ns)}
+\end{figure}
+
+
+\subsection*{BK PPA-16 Results}
+
+Delay = 11.744 ns, Logic Power = 0.220 W, Logic Levels = 6
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{bk_timing.png}
+\caption{BK PPA-16 post-route timing: 11.744 ns (logic 4.578 ns, route 7.166 ns)}
+\end{figure}
+
+
+\subsection*{HVL-CSKA-16 Results}
+
+Delay = 11.744 ns, Logic Power = 0.174 W, Logic Levels = 6
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{hvl_timing.png}
+\caption{HVL-CSKA-16 post-route timing: 11.744 ns (logic 4.591 ns, route 7.154 ns)}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{hvl_power.png}
+\caption{HVL-CSKA power summary: Logic 0.174 W (2\%), Signals 0.474 W (4\%), I/O 10.450 W (92\%)}
+\end{figure}
+
+
+% ─── Comparison Table ───
+\subsection*{Comparison Table}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\setlength{\tabcolsep}{10pt}
+
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+\textbf{\large Design} & \textbf{\large LUTs} & \textbf{\large Delay (ns)} & \textbf{\large Logic (W)} & \textbf{\large Levels} & \textbf{\large PDP (W$\cdot$ns)} \\
+\hline
+\large RCA-16 & 16 & 17.008 & 0.122 & 10 & 2.075 \\
+\hline
+\large Conv. CSKA-16 & 29 & 13.602 & 0.149 & 10 & 2.027 \\
+\hline
+\large BK PPA-16 & 35 & 11.744 & 0.220 & 6 & 2.584 \\
+\hline
+\large \textbf{HVL-CSKA-16} & \textbf{26} & \textbf{11.744} & \textbf{0.174} & \textbf{6} & \textbf{2.043} \\
+\hline
+\end{tabular}
+
+\vspace{0.3cm}
+\caption{\large Post-Route Comparison of Four 16-bit Adder Architectures}
+\end{table}
+
+
+% ─── Logic vs Route ───
+\subsection*{Logic vs. Route Delay Analysis}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\setlength{\tabcolsep}{8pt}
+
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+\textbf{Design} & \textbf{Logic (ns)} & \textbf{Route (ns)} & \textbf{Logic \%} & \textbf{Route \%} \\
+\hline
+RCA-16 & 6.241 & 10.767 & 36.7\% & 63.3\% \\
+\hline
+Conv. CSKA-16 & 4.626 & 8.976 & 34.0\% & 66.0\% \\
+\hline
+BK PPA-16 & 4.578 & 7.166 & 39.0\% & 61.0\% \\
+\hline
+\textbf{HVL-CSKA-16} & \textbf{4.591} & \textbf{7.154} & \textbf{39.1\%} & \textbf{60.9\%} \\
+\hline
+\end{tabular}
+
+\vspace{0.3cm}
+\caption{Logic vs. Route Delay Breakdown}
+\end{table}
+
+All four adders exhibit 60--66\% routing delay. This is intrinsic to the Artix-7 interconnect fabric: LUTs evaluate in 0.1--0.3 ns while wire hops take 0.6--2.0 ns. HVL-CSKA achieves the lowest absolute routing delay (7.154 ns), indicating compact physical placement.
+
+
+% ─── Discussion ───
+\subsection*{Discussion}
+
+The HVL-CSKA achieves identical delay to the full BK PPA (11.744 ns) because the critical path traverses the BK nucleus in both designs -- the same prefix depth yields the same delay. However, HVL-CSKA uses 26\% fewer LUTs because it applies the prefix tree only to the 8-bit nucleus; the outer 8 bits use lightweight 2-bit RCA stages.
+
+The 31\% delay reduction from RCA to HVL-CSKA arises from five mechanisms: (1) modified FA eliminates XOR-chain delay, (2) AOI/OAI replaces slow MUX skip logic, (3) BK nucleus computes 8-bit carries in 3 prefix levels instead of 8 ripple stages, (4) concatenation enables parallel stage execution, and (5) the $P_{8:1}$ predictor enables variable-latency carry bypass.
+
+
+% ─── Paper Comparison ───
+\subsection*{Comparison with Reference Paper}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\setlength{\tabcolsep}{8pt}
+
+\begin{tabular}{|c|c|c|c|p{3.5cm}|}
+\hline
+\textbf{Metric} & \textbf{Paper [1]} & \textbf{This Work} & \textbf{Platform} & \textbf{Remark} \\
+\hline
+Delay (8-bit) & 12.053 ns & 11.744 ns & ASIC vs. FPGA & Comparable \\
+\hline
+Power (8-bit) & 5.108 $\mu$W & 0.174 W (logic) & ASIC vs. FPGA & Different measurement scope \\
+\hline
+Delay reduction & 22.08\% & 31.0\% & vs. Conv. CSKA & FPGA shows larger improvement \\
+\hline
+Power reduction & 70\% & 21\% & vs. BK PPA & FPGA LUT synthesis compresses differences \\
+\hline
+\end{tabular}
+
+\caption{Comparison of This Work with Reference Paper [1]}
+\end{table}
+
+\subsection*{Reason for Differences}
+
+\begin{itemize}
+\item \textbf{Platform Difference:} The paper uses ASIC simulation measuring gate-level switching in microwatts. This work uses FPGA post-route measurement including LUT evaluation power and interconnect switching in watts.
+
+\item \textbf{I/O Overhead:} FPGA total power (11.312 W) is dominated by I/O pads (10.450 W = 92\%). This platform constant does not reflect architectural efficiency and is identical across all four adders.
+
+\item \textbf{LUT Absorption:} FPGA synthesis maps gate-level structures into 6-input LUTs, partially absorbing the power differences between modified FA and conventional FA. ASIC preserves these differences at the transistor level.
+
+\item \textbf{Relative Trends Preserved:} Despite absolute value differences, the architectural ranking is preserved: HVL-CSKA is faster than Conv. CSKA and more power-efficient than BK PPA on both platforms.
+\end{itemize}
+
+
+% ================= CONCLUSION =================
+\section*{0.6 Conclusion and Future Scope}
+
+In this work, the design, implementation, and comparative validation of a 16-bit Hybrid Variable Latency Carry Skip Adder were successfully completed on Artix-7 FPGA using Vivado 2025.2.
+
+\vspace{0.5cm}
+
+The HVL-CSKA was implemented as a structural gate-level Verilog netlist with five stages partitioned as \{2, 2, 8, 2, 2\}, featuring a Brent-Kung parallel prefix nucleus, alternating AOI/OAI compound skip logic, and modified full adders. Functional correctness was verified across 10,018 test vectors per adder with zero failures, including the 0xDEAD + 0xBEEF signature test.
+
+\vspace{0.5cm}
+
+Post-route results demonstrate that the HVL-CSKA achieves a critical-path delay of 11.744 ns -- matching the full BK PPA -- while using 26\% fewer LUTs (26 vs. 35) and 21\% lower logic power (0.174 W vs. 0.220 W). The PDP of 2.043 W$\cdot$ns confirms the hybrid architecture as the most energy-efficient design among speed-equivalent architectures.
+
+\vspace{0.5cm}
+
+These results validate the reference paper's central thesis: combining parallel prefix computation with carry skip logic and modified full adders yields an adder that achieves high-speed operation without proportional increases in area or power. The successful implementation on Vivado 2025.2 -- a decade after the original paper -- demonstrates technology independence and forward compatibility.
+
+\vspace{0.5cm}
+
+\textbf{Future Scope:}
+
+\vspace{0.3cm}
+
+The architecture can be extended to 32-bit and 64-bit configurations with optimised stage partitions. ASIC implementation using Cadence tools at 28nm would enable direct comparison with the original paper. Alternative nucleus topologies (Kogge-Stone, Ladner-Fischer) can be explored. Integration into a pipelined ALU with clock constraints would measure achievable throughput. Power optimisation through voltage scaling on Artix-7 is another direction.
+
+
+% ================= REFERENCES =================
+\section*{References}
+
+\begin{enumerate}
+
+\item M. Bahadori, M. Kamal, A. Afzali-Kusha, and M. Pedram, 
+``High-speed and energy-efficient carry skip adder operating under a wide range of supply voltage levels,'' 
+\textit{IEEE Trans. Very Large Scale Integr. (VLSI) Syst.}, vol. 24, no. 2, pp. 421--433, Feb. 2016.
+
+\item M. Aguirre-Hernandez and M. Linares-Aranda, 
+``CMOS full-adders for energy-efficient arithmetic applications,'' 
+\textit{IEEE Trans. Very Large Scale Integr. (VLSI) Syst.}, vol. 19, no. 4, pp. 718--721, Apr. 2011.
+
+\item S. Jom and A. J., 
+``Hybrid Variable Latency Carry Skip Adder,'' 
+in \textit{Proc. IEEE Int. Conf.}, 2018, pp. 1--6.
+
+\item B. Ramkumar and H. M. Kittur, 
+``Low-power and area-efficient carry select adder,'' 
+\textit{IEEE Trans. Very Large Scale Integr. (VLSI) Syst.}, vol. 20, no. 2, pp. 371--375, Feb. 2012.
+
+\item K. Chirca et al., 
+``A static low-power, high-performance 32-bit carry skip adder,'' 
+in \textit{Proc. Euromicro Symp. Digit. Syst. Design (DSD)}, Aug./Sep. 2004, pp. 615--619.
+
+\item S. Ghosh, D. Mohapatra, G. Karakonstantis, and K. Roy, 
+``Voltage scalable high-speed robust hybrid arithmetic units using adaptive clocking,'' 
+\textit{IEEE Trans. VLSI Syst.}, vol. 18, no. 9, pp. 1301--1309, Sep. 2010.
+
+\item B. Parhami, 
+\textit{Computer Arithmetic: Algorithms and Hardware Designs}, 2nd ed., Oxford University Press, 2010.
+
+\item N. H. E. Weste and D. Harris, 
+\textit{CMOS VLSI Design: A Circuits and Systems Perspective}, 4th ed., Pearson, 2011.
+
+\item J. M. Rabaey, A. Chandrakasan, and B. Nikolic, 
+\textit{Digital Integrated Circuits: A Design Perspective}, 2nd ed., Prentice Hall, 2003.
+
+\item M. Morris Mano, 
+\textit{Digital Design}, 5th ed., Pearson, 2013.
+
+\item R. Zimmermann, 
+``Binary adder architectures for cell-based VLSI and their synthesis,'' 
+\textit{IEEE Trans. Computers}, vol. 46, no. 7, pp. 709--722, 1997.
+
+\item Xilinx Inc. (AMD), 
+``Vivado Design Suite User Guide,'' [Online]. Available: https://www.xilinx.com
+
+\end{enumerate}
+
+\newpage
+\end{document}

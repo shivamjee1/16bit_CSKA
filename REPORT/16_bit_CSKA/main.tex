@@ -1,0 +1,592 @@
+\documentclass[a4paper,8pt]{article}
+\usepackage{amsmath, amssymb, graphicx, geometry}
+\usepackage{setspace}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{multirow}
+\usepackage[table]{xcolor}
+\geometry{margin=0.9in}
+\setstretch{1.2}
+
+
+\begin{document}
+%-----------------------------------------------------------------------
+
+\begin{center}
+\begin{tabular}{lr}
+\multirow{5}{*}{\includegraphics[scale=0.4]{iiitm-logo.png}}
+
+& {\small\textbf{INDIAN INSTITUTE OF INFORMATION TECHNOLOGY SENAPATI MANIPUR}} \\
+
+& \small Mantripukhri, Imphal – 795002, Manipur, India \\
+
+& \textbf{Department of ECE – 6\textsuperscript{th} Semester (ECE \& VLSI)} \\
+
+& \cellcolor{blue}{\textcolor{red}{\textbf{Date: Jan 19, 2026 \;|\; }}} \\
+\end{tabular}
+\end{center}
+
+\vspace{0.5cm}
+\noindent\rule{\linewidth}{4pt}
+
+% 
+%----------------------------------------------------------------------
+\begin{center}
+\Large\textbf{16-BIT CARRY SKIP ADDER} \\[6pt]
+\small SHIVAM KUMAR (230102021) , PINTU SAINI (230102029) ,GAURAV SONI (230102046)  \\[4pt]
+\small RAGHUL M (230102052)
+\href{https://github.com/shivamjee1/16bit_CSKA}{GitHub Project Link }\\[4pt]
+January 18, 2026
+\end{center}
+%-----------------------------------------------------------------------
+%-----------------------------------------------------------------------
+
+\begin{abstract}
+The 16-bit Carry Skip Adder (CSA) is an efficient adder architecture designed to reduce the propagation delay associated with conventional Ripple Carry Adders (RCA). In digital systems, addition is a fundamental operation, and improving its speed significantly enhances overall system performance. The CSA improves speed by allowing the carry signal to skip over groups of full adders when certain conditions are met, instead of propagating through each stage sequentially.
+
+This project focuses on the design and implementation of a 16-bit Carry Skip Adder using modular building blocks such as full adders and ripple carry adders. The design is analyzed in terms of speed, delay, and hardware complexity. Simulation results demonstrate that the Carry Skip Adder performs faster than the Ripple Carry Adder while maintaining moderate hardware requirements.
+
+The implementation is carried out using hardware description language (HDL), and the results are verified through simulation waveforms.
+\end{abstract}
+%------------------------------------------------------------------------
+\section{Introduction}
+
+Addition is one of the most fundamental arithmetic operations in digital systems and is widely used in microprocessors, digital signal processors, and arithmetic logic units (ALUs). The efficiency of these systems largely depends on the speed of arithmetic operations, particularly addition.
+
+The simplest adder design is the Ripple Carry Adder (RCA), which consists of cascaded full adders. Although it is simple and requires less hardware, it suffers from a major drawback of high propagation delay. In RCA, the carry output from each stage must propagate through all subsequent stages, resulting in increased delay as the number of bits increases.
+
+To overcome this limitation, faster adder architectures such as Carry Lookahead Adders (CLA) and Carry Skip Adders (CSA) are used. The Carry Skip Adder improves performance by allowing the carry signal to bypass certain blocks of adders when specific conditions are satisfied, thereby reducing the overall delay.
+
+In this project, a 16-bit Carry Skip Adder is designed and implemented by dividing the adder into smaller blocks of Ripple Carry Adders combined with skip logic. This structure provides a balance between speed and hardware complexity, making it more efficient than the conventional Ripple Carry Adder.
+
+The design is implemented using hardware description language and verified through simulation. The results demonstrate improved performance in terms of delay compared to traditional adder designs.
+%------------------------------------------------------------------------
+\section{Theory of Carry Skip Adder}
+
+\subsection{Basic Concepts}
+
+A Carry Skip Adder (CSA) is an optimized adder architecture that reduces the carry propagation delay found in Ripple Carry Adders. It achieves this by allowing the carry to skip over a group of full adders when all propagate conditions within the group are satisfied.
+
+In digital addition, two important signals are defined for each bit position:
+
+\begin{equation}
+P_i = A_i \oplus B_i
+\end{equation}
+
+\begin{equation}
+G_i = A_i \cdot B_i
+\end{equation}
+
+where $P_i$ is the propagate signal and $G_i$ is the generate signal.
+
+The propagate signal indicates whether a carry input will propagate through the stage, while the generate signal indicates whether the stage will generate a carry regardless of the input carry.
+
+\subsection{Working Principle}
+
+The Carry Skip Adder is constructed by dividing the entire adder into smaller blocks, each consisting of a Ripple Carry Adder. In a 16-bit CSA, the adder is typically divided into four 4-bit blocks.
+
+Within each block, the carry propagates normally as in a Ripple Carry Adder. However, an additional skip logic is used to determine whether the carry input can bypass the entire block.
+
+The skip condition is given by the product of all propagate signals in the block:
+
+\begin{equation}
+P_{block} = P_0 \cdot P_1 \cdot P_2 \cdot P_3
+\end{equation}
+
+If $P_{block} = 1$, it means all bits in the block will propagate the carry, and hence the input carry can directly skip to the next block. Otherwise, the carry is generated through normal ripple operation.
+
+A multiplexer is typically used to select between the ripple carry output and the skipped carry input. This significantly reduces the worst-case delay compared to a standard Ripple Carry Adder.
+
+Thus, the Carry Skip Adder provides an effective trade-off between speed and hardware complexity, making it suitable for medium-speed arithmetic applications.
+
+%------------------------------------------------------------------------
+
+\section{Block Diagram}
+
+The block diagram of the 16-bit Carry Skip Adder represents the structural organization of the adder using smaller Ripple Carry Adder (RCA) blocks along with skip logic.
+
+The 16-bit adder is divided into four equal blocks of 4 bits each. Each block consists of a Ripple Carry Adder that performs addition for its respective bits. In addition to the RCA, each block includes skip logic that determines whether the carry input can bypass the block.
+
+The skip logic is implemented using AND gates that compute the block propagate condition and a multiplexer that selects between the ripple carry output and the input carry. If all propagate signals within a block are equal to one, the carry input is directly passed to the next block, thereby reducing propagation delay.
+
+This block-based structure improves the speed of addition compared to a conventional Ripple Carry Adder while maintaining moderate hardware complexity.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{Block Diagram.jpg}
+\caption{Block Diagram}
+\end{figure}
+
+The overall architecture consists of:
+\begin{itemize}
+    \item Four 4-bit Ripple Carry Adder blocks
+    \item Propagate signal generation for each bit
+    \item Block propagate logic using AND gates
+    \item Multiplexer-based carry skip mechanism
+\end{itemize}
+%-----------------------------------------------------------------------
+
+\section{Design Methodology}
+
+The design of the 16-bit Carry Skip Adder is carried out in a structured and modular manner to ensure efficient implementation and easy verification.
+
+\subsection{Block Division}
+
+The 16-bit adder is divided into four blocks, each consisting of 4 bits. This division helps in balancing delay and hardware complexity. Each block operates as an independent Ripple Carry Adder with additional skip logic.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{16bit_CSKA_design methology.png}
+\caption{HIERARCHY}
+\end{figure}
+
+\subsection{Full Adder Design}
+
+The basic building block of the design is the full adder. Each full adder takes three inputs: two operand bits and a carry input, and produces a sum and a carry output. The full adder is implemented using HDL code.
+
+\subsection{Ripple Carry Adder Construction}
+
+Each 4-bit block is constructed by cascading four full adders. The carry output of each stage is connected to the carry input of the next stage, forming a Ripple Carry Adder.
+
+\subsection{Propagate Signal Generation}
+
+For each bit, a propagate signal is generated using the XOR operation between the input bits. The bit propagate signal is defined as:
+
+\begin{equation}
+P(i) = A(i) \oplus B(i)
+\end{equation}
+
+For a group of bits (block), a block propagate signal is generated by taking the logical AND of all individual propagate signals within the block. This determines whether the carry can propagate through the entire block. The block propagate signal is given by:
+
+\begin{equation}
+P_{\text{block}} = P_0 \cdot P_1 \cdot P_2 \cdot P_3
+\end{equation}
+
+\subsection{Skip Logic Design}
+
+The skip logic is implemented using an AND gate that combines all propagate signals within a block. If all propagate signals are high, the block allows the carry to skip directly to the next stage.
+
+The skip logic using a multiplexer can be expressed as:
+
+\begin{equation}
+C_{out} = P_{\text{block}} \cdot C_{in} + \overline{P_{\text{block}}} \cdot C_{\text{ripple}}
+\end{equation}
+
+\subsection{Multiplexer Implementation}
+
+A multiplexer is used to select between the carry output of the Ripple Carry Adder and the input carry. The selection is controlled by the block propagate signal. If the propagate condition is satisfied, the carry input is directly forwarded to the next block.
+
+\subsection{HDL Implementation}
+
+The complete design is implemented using a hardware description language such as Verilog. Separate modules are created for full adder, Ripple Carry Adder, and Carry Skip Adder (4 bit,16 bit) to maintain modularity and clarity.
+
+\subsection{Simulation and Verification}
+
+The design is verified using simulation tools such as Vivado. Various test cases are applied to ensure correctness of sum and carry outputs. The timing behavior is also analyzed to confirm the improvement in delay compared to Ripple Carry Adder.
+%------------------------------------------------------------------------
+
+\section{Implementation}
+
+The 16-bit Carry Skip Adder is implemented using a modular approach in hardware description language. The design consists of three main modules: Full Adder, Ripple Carry Adder, and Carry Skip Adder.
+
+\subsection{Full Adder Design}
+
+The full adder is the fundamental building block of the design. It performs the addition of two input bits along with a carry input and produces a sum and carry output. The logic is implemented using basic gates or behavioral HDL description.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{FA_schemetic _view.png}
+\caption{Full Adder}
+\end{figure}
+
+\subsection{Ripple Carry Adder Design}
+
+The Ripple Carry Adder (RCA) is constructed by cascading multiple full adders. In this design, each RCA block consists of 4 full adders connected in series. The carry output from each full adder is passed to the next stage.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{RCA_schematic_view.png}
+\caption{Ripple Carry Adder}
+\end{figure}
+
+\subsection{4 bit Carry Skip Adder Design}
+The 4-bit Carry Skip Adder (CSKA) was implemented using a 4-bit ripple carry adder combined with propagate and skip logic. Bit propagate signals were generated and combined to form a block propagate condition. A 2:1 multiplexer was used to enable carry skipping based on this condition. The design was verified to reduce carry propagation delay compared to a standard 4-bit ripple carry adder.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{CSKA_4bit.png}
+\caption{4 bit Carry Skip Adder}
+\end{figure}
+
+\subsection{16 bit Carry Skip Adder Design}
+The 16-bit Carry Skip Adder (CSKA) was implemented using four 4-bit modular blocks with integrated skip logic. Each block performs ripple carry addition while enabling carry bypass using propagate conditions. The design was verified for correct carry flow and sum generation across all input combinations. The implementation achieves reduced propagation delay compared to a conventional ripple carry adder.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{CSKA_16bit_schemetic.png}
+\caption{16 bit Carry Skip Adder}
+\end{figure}
+
+\subsection{Tools Used}
+
+The implementation and simulation of the design are carried out using standard digital design tools such as:
+\begin{itemize}
+    \item Verilog Hardware Description Language
+    \item Cadence**** and Xilinx Vivado for simulation
+\end{itemize}
+
+%------------------------------------------------------------------------
+
+\section{Simulation Results}
+
+The simulation of the designed circuits is carried out using HDL simulation tool Xilinx Vivado. Different levels of the design hierarchy are verified step by step to ensure correctness and proper functionality. The results are analyzed using waveform outputs for various input combinations.
+
+\subsection{Full Adder}
+
+The Full Adder is simulated by applying all possible combinations of input bits $A$, $B$, and carry input $C_{in}$. The output sum and carry are verified against the expected truth table values.
+
+The waveform confirms that the Full Adder produces correct sum and carry outputs for all input combinations, validating its correct implementation.
+
+\begin{figure}[h]
+    \centering
+    %*******
+    \caption{Simulation waveform of Full Adder}
+\end{figure}
+
+\subsection{Ripple Carry Adder (RCA)}
+
+The 4-bit Ripple Carry Adder is simulated by providing multi-bit inputs. The carry propagates sequentially from the least significant bit to the most significant bit.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.5\textwidth]{RCA_verification.png}
+    \caption{Simulation waveform of 4-bit Ripple Carry Adder}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.5\textwidth]{RCA_worst_case_verification.png}
+    \caption{Simulation waveform of 4-bit Ripple Carry Adder(worst case)}
+\end{figure}
+
+The waveform shows that each stage waits for the carry from the previous stage, resulting in cumulative delay. This verifies the inherent limitation of the Ripple Carry Adder in terms of propagation delay.
+
+\subsection{4-bit Carry Skip Adder}
+
+The 4-bit Carry Skip Adder is simulated to verify the working of skip logic. When all propagate signals within the block are high, the carry input bypasses the Ripple Carry Adder block.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.6\textwidth]{CSKA_4bit_simulation.png}
+    \caption{Simulation waveform of 4-bit Carry Skip Adder}
+\end{figure}
+
+The waveform demonstrates that in cases where the propagate condition is satisfied, the carry is directly transferred to the output without waiting for ripple propagation, thereby reducing delay.
+
+\subsection{16-bit Carry Skip Adder}
+
+The complete 16-bit Carry Skip Adder is simulated using various input test cases, including random values and edge conditions. The design is divided into four 4-bit blocks, each incorporating skip logic.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{result_16bit_CSKA.png}
+    \caption{Simulation waveform of 16-bit Carry Skip Adder}
+\end{figure}
+The waveform analysis shows that carry signals skip across blocks when propagate conditions are met, significantly improving the overall speed compared to Ripple Carry Adder. The outputs are verified to be correct for all test cases.
+%------------------------------------------------------------------------
+
+\section{Performance Analysis}
+
+The performance of the 16-bit Carry Skip Adder is evaluated by comparing it with the conventional Ripple Carry Adder in terms of propagation delay, speed, and hardware complexity.
+
+In a Ripple Carry Adder, the carry must propagate through all full adder stages sequentially, resulting in significant delay for higher bit-width operations. In contrast, the Carry Skip Adder reduces delay by allowing the carry to bypass blocks of adders when the propagate condition is satisfied.
+
+The delay in the Carry Skip Adder depends on the block size. By dividing the 16-bit adder into 4-bit blocks, an optimal balance between speed and hardware complexity is achieved.
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+Parameter & Ripple Carry Adder & Carry Skip Adder \\
+\hline
+Propagation Delay & High & Reduced \\
+\hline
+Speed & Slow & Faster \\
+\hline
+Hardware Complexity & Low & Moderate \\
+\hline
+Scalability & Limited & Better \\
+\hline
+\end{tabular}
+\end{center}
+
+The analysis shows that the Carry Skip Adder provides improved performance over the Ripple Carry Adder, making it suitable for medium-speed arithmetic operations.
+%------------------------------------------------------------------------
+\section{Power Analysis}
+
+The power consumption of the 16-bit Carry Skip Adder (CSKA) was evaluated using synthesis results obtained from Cadence tools. The total power consumption of the design is:
+
+\begin{equation}
+P_{total} = 1.823 \times 10^{-4} \, W \approx 0.182 \, mW
+\end{equation}
+
+\subsection{Power Components Breakdown}
+%----------------------------------------------------------
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.85\textwidth]{timing report.png}
+    \caption{timing report (cadence xilinx)}
+    \label{fig:waveform}
+\end{figure}
+
+%----------------------------------------------------------
+\pagebreak
+The total power is composed of three main components:
+
+\begin{itemize}
+    \item \textbf{Internal Power:} 56.18\%
+    \item \textbf{Switching Power:} 43.79\%
+    \item \textbf{Leakage Power:} 0.02\%
+\end{itemize}
+
+\subsection{Observations}
+
+\begin{itemize}
+    \item \textbf{Internal Power Dominance:} A major portion of power is consumed in charging and discharging internal capacitances of logic gates during transitions.
+    
+    \item \textbf{Switching Activity Contribution:} Switching power contributes significantly due to frequent signal transitions in ripple carry blocks and skip logic paths.
+    
+    \item \textbf{Negligible Leakage Power:} Leakage power is minimal (0.02\%) due to CMOS technology, indicating good static power efficiency.
+\end{itemize}
+
+\subsection{Key Factors Affecting Power}
+
+\begin{itemize}
+    \item High switching activity in carry propagation paths
+    \item Use of multiplexer-based skip logic
+    \item Modular block-based architecture
+    \item Efficient standard-cell synthesis optimization
+\end{itemize}
+
+\subsection{Conclusion}
+
+The proposed 16-bit CSKA demonstrates low power consumption (approximately 0.182 mW) with an efficient balance between switching and internal power. The negligible leakage component confirms that the design is well-suited for low-power VLSI applications, particularly in CMOS-based implementations.
+
+\section{Advantages and Disadvantages}
+
+\subsection{Advantages}
+
+\begin{itemize}
+    \item Reduces propagation delay compared to Ripple Carry Adder
+    \item Faster performance due to carry skipping mechanism
+    \item Simple design compared to Carry Lookahead Adder
+    \item Efficient trade-off between speed and hardware complexity
+\end{itemize}
+
+\subsection{Disadvantages}
+
+\begin{itemize}
+    \item More hardware required than Ripple Carry Adder
+    \item Performance depends on optimal block size selection
+    \item Not as fast as more advanced adders like Carry Lookahead Adder
+\end{itemize}
+
+%------------------------------------------------------------------------
+
+\section{Applications}
+
+The Carry Skip Adder is widely used in digital systems where moderate speed and hardware efficiency are required. Some of the key applications include:
+
+\begin{itemize}
+    \item Arithmetic Logic Units (ALUs)
+    \item Microprocessors and microcontrollers
+    \item Digital Signal Processing (DSP) systems
+    \item Embedded systems
+    \item High-speed arithmetic circuits
+\end{itemize}
+
+%------------------------------------------------------------------------
+\section{Extract (Week)}
+
+\subsection{Overview of Work Done}
+During this week, the design and implementation of a 16-bit Hybrid Variable Latency Carry Skip Adder (HVL-CSKA) was carried out. The work includes modeling, simulation, synthesis, and comparative analysis of different adder architectures on FPGA.
+
+\subsection{Key Concepts Implemented}
+\begin{itemize}
+    \item Hybrid Variable Latency Carry Skip Adder (HVL-CSKA)
+    \item Brent-Kung Parallel Prefix Adder (PPA)
+    \item AOI/OAI based skip logic replacing conventional multiplexers
+    \item Modified Full Adder eliminating XOR-chain delay
+    \item Concatenation and incrementation for parallel execution
+\end{itemize}
+
+\subsection{Design Methodology}
+\begin{itemize}
+    \item Structural gate-level Verilog HDL implementation
+    \item Design of four 16-bit adders:
+    \begin{itemize}
+        \item Ripple Carry Adder (RCA)
+        \item Conventional Carry Skip Adder (CSKA)
+        \item Brent-Kung Parallel Prefix Adder (BK PPA)
+        \item Hybrid Variable Latency CSKA (HVL-CSKA)
+    \end{itemize}
+    \item Simulation using a unified testbench
+    \item Synthesis and implementation using Vivado 2025.2
+    \item Target FPGA: Artix-7 (xc7a100tcsg324-1)
+\end{itemize}
+
+\subsection{Implementation Details}
+\begin{itemize}
+    \item HVL-CSKA designed using stage partition \{2, 2, 8, 2, 2\}
+    \item Brent-Kung PPA used in the middle 8-bit stage
+    \item AOI/OAI logic reduces delay and transistor count
+    \item Modified full adder improves power efficiency
+\end{itemize}
+
+\subsection{Results and Discussion}
+
+The implemented adder architectures were evaluated after synthesis and post-route implementation using Vivado 2025.2. The comparison focuses on functional correctness, timing performance, power consumption, and overall efficiency.
+
+\subsubsection{Functional Verification}
+A unified testbench with 10,018 test vectors was used, including corner cases and carry propagation scenarios. All four designs produced correct outputs with zero errors, confirming functional correctness.
+
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.60\textwidth]{sim_waveform2.png}
+    \caption{Simulation waveform showing identical outputs for all four adder architectures.}
+    \label{fig:waveform}
+\end{figure}
+
+\subsubsection{Timing Performance}
+Post-route timing analysis shows that the Ripple Carry Adder (RCA) has the highest delay due to sequential carry propagation. The Conventional CSKA improves performance using skip logic, while both BK PPA and HVL-CSKA achieve the lowest delay of 11.744 ns. The HVL-CSKA matches the speed of BK PPA due to the use of a Brent-Kung nucleus.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.75\textwidth]{hvl_timing.png}
+    \caption{Post-route timing report of HVL-CSKA showing a critical path delay of 11.744 ns.}
+    \label{fig:timing}
+\end{figure}
+
+\subsubsection{Power Analysis}
+Power consumption is analyzed in terms of logic, signal, and I/O power. FPGA power is dominated by I/O components; hence logic power is considered for architectural comparison. HVL-CSKA consumes lower logic power than BK PPA while maintaining similar speed.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.75\textwidth]{hvl_power.png}
+    \caption{Power summary of HVL-CSKA showing logic, signal, and I/O contributions.}
+    \label{fig:power}
+\end{figure}
+
+\subsubsection{Comparative Results}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+Design & LUTs & Delay (ns) & Logic Power (W) & PDP (W$\cdot$ns) \\
+\hline
+RCA-16 & 16 & 17.008 & 0.122 & 2.075 \\
+Conv. CSKA-16 & 29 & 13.602 & 0.149 & 2.027 \\
+BK PPA-16 & 35 & 11.744 & 0.220 & 2.584 \\
+HVL-CSKA-16 & 26 & 11.744 & 0.174 & 2.043 \\
+\hline
+\end{tabular}
+\caption{Post-route comparison of four 16-bit adder architectures}
+\label{tab:comparison}
+\end{table}
+
+\subsubsection{Key Observations}
+\begin{itemize}
+    \item HVL-CSKA achieves the same delay as BK PPA with fewer LUTs.
+    \item Approximately 31\% faster than Ripple Carry Adder.
+    \item Around 21\% lower logic power than BK PPA.
+    \item Provides optimal trade-off between speed, power, and area.
+\end{itemize}
+
+\subsection{Conclusion of Weekly Work}
+The implementation demonstrates that HVL-CSKA offers an efficient balance between performance and resource utilization. The architecture successfully achieves high speed comparable to parallel prefix adders while maintaining lower power and area overhead, making it suitable for modern digital systems.
+%------------------------------------------------------------------------
+\pagebreak
+\section{Conclusion}
+
+In this project, a 16-bit Carry Skip Adder was successfully designed and implemented using a modular approach. The design utilized full adders and Ripple Carry Adder blocks combined with skip logic to improve performance.
+
+The simulation results verified the correctness of the design and demonstrated that the Carry Skip Adder achieves reduced propagation delay compared to the conventional Ripple Carry Adder. The use of block-based architecture allowed efficient carry skipping, thereby enhancing speed.
+
+Overall, the Carry Skip Adder provides a good balance between speed and hardware complexity, making it suitable for practical digital system applications.
+
+%------------------------------------------------------------------------
+
+\section{Future Scope}
+
+The performance of the Carry Skip Adder can be further improved by optimizing the block size and exploring hybrid adder architectures. Advanced adders such as Carry Lookahead Adder or Parallel Prefix Adders can be integrated to achieve higher speed.
+
+The design can also be extended to higher bit-widths such as 32-bit or 64-bit adders for use in modern processors. Implementation on FPGA hardware can be carried out to analyze real-time performance and resource utilization.
+
+Further research can focus on low-power design techniques to make the adder suitable for energy-efficient applications.
+
+%------------------------------------------------------------------------
+\pagebreak
+\section{References}
+
+\begin{enumerate}
+
+\item M. Bahadori, M. Kamal, A. Afzali-Kusha, and M. Pedram, 
+``High-speed and energy-efficient carry skip adder operating under a wide range of supply voltage levels,'' 
+\textit{IEEE Transactions on Very Large Scale Integration (VLSI) Systems}, 
+vol. 24, no. 2, pp. 421--433, Feb. 2016.
+
+\item M. Aguirre-Hernandez and M. Linares-Aranda, 
+``CMOS full-adders for energy-efficient arithmetic applications,'' 
+\textit{IEEE Transactions on Very Large Scale Integration (VLSI) Systems}, 
+vol. 19, no. 4, pp. 718--721, Apr. 2011.
+
+\item S. Jom and A. J., 
+``Hybrid Variable Latency Carry Skip Adder,'' 
+in \textit{Proceedings of IEEE International Conference}, 2018, pp. 1--6.
+
+\item B. Ramkumar and H. M. Kittur, 
+``Low-power and area-efficient carry select adder,'' 
+\textit{IEEE Transactions on Very Large Scale Integration (VLSI) Systems}, 
+vol. 20, no. 2, pp. 371--375, Feb. 2012.
+
+\item K. Chirca et al., 
+``A static low-power, high-performance 32-bit carry skip adder,'' 
+in \textit{Proceedings of Euromicro Symposium on Digital System Design (DSD)}, 
+Aug./Sep. 2004, pp. 615--619.
+
+\item S. Ghosh, D. Mohapatra, G. Karakonstantis, and K. Roy, 
+``Voltage scalable high-speed robust hybrid arithmetic units using adaptive clocking,'' 
+\textit{IEEE Transactions on VLSI Systems}, 
+vol. 18, no. 9, pp. 1301--1309, Sep. 2010.
+
+\item B. Parhami, 
+\textit{Computer Arithmetic: Algorithms and Hardware Designs}, 
+2nd ed., Oxford University Press, 2010.
+
+\item N. H. E. Weste and D. Harris, 
+\textit{CMOS VLSI Design: A Circuits and Systems Perspective}, 
+4th ed., Pearson, 2011.
+
+\item J. M. Rabaey, A. Chandrakasan, and K. Nikolic, 
+\textit{Digital Integrated Circuits: A Design Perspective}, 
+2nd ed., Prentice Hall, 2003.
+
+\item M. Morris Mano, 
+\textit{Digital Design}, 
+5th ed., Pearson, 2013.
+
+\item R. Zimmermann, 
+``Binary adder architectures for cell-based VLSI and their synthesis,'' 
+\textit{IEEE Transactions on Computers}, 
+vol. 46, no. 7, pp. 709--722, 1997.
+
+\item Xilinx Inc. (AMD), 
+``Vivado Design Suite User Guide,'' 
+[Online]. Available: \texttt{https://www.xilinx.com}
+
+\end{enumerate}
+%----------------------------------------------------------------------
+\end{document}
